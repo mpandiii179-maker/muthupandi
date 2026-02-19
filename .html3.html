@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>XO Game</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #1e3c72, #2a5298);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .container {
+      text-align: center;
+      color: white;
+    }
+    h1 {
+      margin-bottom: 10px;
+    }
+    #status {
+      margin-bottom: 15px;
+      font-size: 18px;
+    }
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, 90px);
+      grid-gap: 10px;
+      justify-content: center;
+    }
+    .cell {
+      width: 90px;
+      height: 90px;
+      background: rgba(255,255,255,0.2);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 40px;
+      cursor: pointer;
+      border-radius: 15px;
+      transition: 0.3s;
+    }
+    .cell:hover {
+      background: rgba(255,255,255,0.4);
+    }
+    button {
+      margin-top: 15px;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 20px;
+      background: #ff9800;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #e68900;
+    }
+    @media (max-width: 500px) {
+      .board {
+        grid-template-columns: repeat(3, 70px);
+      }
+      .cell {
+        width: 70px;
+        height: 70px;
+        font-size: 32px;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>XO Game</h1>
+  <div id="status">Player X Turn</div>
+  <div class="board" id="board">
+    <div class="cell" data-index="0"></div>
+    <div class="cell" data-index="1"></div>
+    <div class="cell" data-index="2"></div>
+    <div class="cell" data-index="3"></div>
+    <div class="cell" data-index="4"></div>
+    <div class="cell" data-index="5"></div>
+    <div class="cell" data-index="6"></div>
+    <div class="cell" data-index="7"></div>
+    <div class="cell" data-index="8"></div>
+  </div>
+  <button onclick="resetGame()">Restart</button>
+</div>
+<script>
+  let board = ["", "", "", "", "", "", "", "", ""];
+  let currentPlayer = "X";
+  let gameActive = true;
+  const statusDisplay = document.getElementById("status");
+  const cells = document.querySelectorAll(".cell");
+  const winningConditions = [
+    [0,1,2],[3,4,5],[6,7,8],
+    [0,3,6],[1,4,7],[2,5,8],
+    [0,4,8],[2,4,6]
+  ];
+
+  cells.forEach(cell => cell.addEventListener("click", handleCellClick));
+
+  function handleCellClick(e) {
+    const index = e.target.getAttribute("data-index");
+    if (board[index] !== "" || !gameActive) return;
+    board[index] = currentPlayer;
+    e.target.textContent = currentPlayer;
+    checkResult();
+  }
+
+  function checkResult() {
+    let roundWon = false;
+    for (let condition of winningConditions) {
+      const [a, b, c] = condition;
+      if (board[a] && board[a] === board[b] && board[a] === board[c]) {
+        roundWon = true;
+        break;
+      }
+    }
+    if (roundWon) {
+      statusDisplay.textContent = `Player ${currentPlayer} Wins! 🎉`;
+      gameActive = false;
+      return;
+    }
+    if (!board.includes("")) {
+      statusDisplay.textContent = "It's a Draw!";
+      gameActive = false;
+      return;
+    }
+    currentPlayer = currentPlayer === "X" ? "O" : "X";
+    statusDisplay.textContent = `Player ${currentPlayer} Turn`;
+  }
+
+  function resetGame() {
+    board = ["", "", "", "", "", "", "", "", ""];
+    currentPlayer = "X";
+    gameActive = true;
+    statusDisplay.textContent = "Player X Turn";
+    cells.forEach(cell => cell.textContent = "");
+  }
+</script>
+</body>
+</html>
